@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Opportunities in Israel – Intuit Alumni</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:#f8f8f6;color:#1a1a1a;font-size:15px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+
+/* header */
+.top{background:#fff;border-bottom:1px solid #e5e5e5;padding:0 32px}
+.top-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:58px;gap:16px}
+.brand{font-size:17px;font-weight:600;letter-spacing:-.3px}
+.brand em{font-style:normal;color:#0066cc}
+.count-pill{background:#f0f0f0;color:#555;font-size:12px;font-weight:500;padding:4px 10px;border-radius:20px}
+
+/* hero */
+.hero{background:#0a0a2e;color:#fff;padding:40px 32px 36px}
+.hero-inner{max-width:1100px;margin:0 auto}
+.hero h1{font-size:28px;font-weight:600;letter-spacing:-.5px;margin-bottom:8px}
+.hero p{color:rgba(255,255,255,.55);font-size:14px;max-width:520px}
+
+/* filters */
+.filters{background:#fff;border-bottom:1px solid #e5e5e5;padding:14px 32px;position:sticky;top:0;z-index:10}
+.filters-inner{max-width:1100px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filters input{flex:1;min-width:180px;border:1px solid #ddd;border-radius:8px;padding:8px 12px;font-family:inherit;font-size:13px;outline:none}
+.filters input:focus{border-color:#0066cc}
+.filters select{border:1px solid #ddd;border-radius:8px;padding:8px 12px;font-family:inherit;font-size:13px;background:#fff;cursor:pointer;outline:none}
+.result-txt{font-size:12px;color:#888;margin-left:auto;white-space:nowrap}
+
+/* cards */
+.main{max-width:1100px;margin:0 auto;padding:24px 32px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:#bbb;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+.card.closed{opacity:.5;pointer-events:none}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.company{font-size:13px;font-weight:600;color:#0066cc}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0;margin-top:5px}
+.status-dot.closed{background:#ccc}
+.title{font-size:15px;font-weight:600;line-height:1.35}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;border:1px solid #e5e5e5;color:#555;background:#fafafa}
+.tag.cat{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.tag.wm-remote{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.tag.wm-hybrid{background:#fffbeb;color:#b45309;border-color:#fde68a}
+.tag.wm-onsite{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+.location-row{font-size:13px;color:#666;display:flex;align-items:center;gap:5px}
+.divider{border:none;border-top:1px solid #f0f0f0}
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.posted{font-size:12px;color:#aaa}
+.apply-btn{background:#0066cc;color:#fff;border:none;border-radius:7px;padding:8px 16px;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s;display:inline-flex;align-items:center;gap:5px}
+.apply-btn:hover{background:#0052a3}
+.contact-row{font-size:12px;color:#999}
+.no-results{text-align:center;padding:60px 20px;color:#aaa}
+.no-results svg{margin:0 auto 12px;display:block;opacity:.3}
+
+/* category filter pills */
+.cat-pills{max-width:1100px;margin:0 auto;padding:16px 32px 0;display:flex;gap:8px;flex-wrap:wrap}
+.cat-pill{font-size:12px;font-weight:500;padding:5px 13px;border-radius:20px;border:1px solid #e0e0e0;background:#fff;cursor:pointer;transition:all .15s;color:#555}
+.cat-pill:hover{border-color:#999;color:#1a1a1a}
+.cat-pill.active{background:#0a0a2e;color:#fff;border-color:#0a0a2e}
+
+@media(max-width:640px){
+  .top{padding:0 16px}.hero{padding:28px 16px 24px}
+  .filters{padding:12px 16px}.main{padding:16px 16px 48px}
+  .cat-pills{padding:12px 16px 0}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-inner">
+    <div class="brand">Intuit <em>Alumni</em> · Jobs in Israel</div>
+    <span class="count-pill" id="countPill">27 open roles</span>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Find your next opportunity</h1>
+    <p>Open roles at leading tech companies in Israel — updated regularly. Click any card to apply directly on the company's site.</p>
+  </div>
+</div>
+
+<div class="cat-pills" id="catPills"></div>
+
+<div class="filters">
+  <div class="filters-inner">
+    <input type="search" id="search" placeholder="Search by title, company, or location…">
+    <select id="wmFilter">
+      <option value="">All work models</option>
+      <option>Remote</option>
+      <option>Hybrid</option>
+      <option>On-site</option>
+    </select>
+    <span class="result-txt" id="resultTxt"></span>
+  </div>
+</div>
+
+<main class="main">
+  <div class="grid" id="grid"></div>
+</main>
+
+<script>
+const SEED = [{"id": 1, "company": "Google", "title": "Software Engineer, Machine Learning", "location": "Tel Aviv", "category": "Engineering", "sub": "Software", "wm": "Hybrid", "posted": "2026-05-17", "contact": "Google Israel Recruiting", "link": "https://careers.google.com/jobs/results/?location=Tel+Aviv%2C+Israel&q=machine+learning", "notes": "Waze, Search & YouTube teams. 110+ open Israel roles."}, {"id": 2, "company": "Google", "title": "Data Scientist – Ads & Monetization", "location": "Haifa", "category": "Data & AI", "sub": "Analyst", "wm": "Hybrid", "posted": "2026-05-10", "contact": "Google Israel Recruiting", "link": "https://careers.google.com/jobs/results/?location=Haifa%2C+Israel", "notes": "ML pipelines for Ads products."}, {"id": 3, "company": "Microsoft", "title": "Principal Security Engineer", "location": "Herzliya", "category": "Specialized", "sub": "Security", "wm": "Hybrid", "posted": "2026-05-17", "contact": "Microsoft Israel Talent", "link": "https://careers.microsoft.com/v2/global/en/locations/israel.html", "notes": "Largest Microsoft security center globally."}, {"id": 4, "company": "Microsoft", "title": "Full Stack Software Engineer", "location": "Tel Aviv", "category": "Engineering", "sub": "Full Stack", "wm": "Hybrid", "posted": "2026-05-19", "contact": "Microsoft Israel Talent", "link": "https://careers.microsoft.com/v2/global/en/locations/israel.html", "notes": "Multiple Security team openings."}, {"id": 5, "company": "Apple", "title": "Embedded Firmware Engineer", "location": "Herzliya", "category": "Engineering", "sub": "Software", "wm": "On-site", "posted": "2026-05-12", "contact": "Apple Israel Talent Sourcing", "link": "https://jobs.apple.com/en-us/search?location=herzliya-HEZ", "notes": "SoC & M-chip teams. 2,000+ engineers in Israel."}, {"id": 6, "company": "Apple", "title": "Design Verification Engineer", "location": "Jerusalem", "category": "Engineering", "sub": "Hardware", "wm": "On-site", "posted": "2026-05-12", "contact": "Apple Israel Talent Sourcing", "link": "https://jobs.apple.com/en-us/search?location=jerusalem-JER", "notes": "Mac M-series processor R&D."}, {"id": 7, "company": "Mobileye", "title": "Deep Learning Algorithm Engineer", "location": "Jerusalem", "category": "Data & AI", "sub": "AI", "wm": "On-site", "posted": "2026-05-14", "contact": "Mobileye Careers", "link": "https://careers.mobileye.com/jobs?location=Jerusalem", "notes": "Autonomous driving perception. 128+ open roles."}, {"id": 8, "company": "Mobileye", "title": "Computer Vision Research Engineer", "location": "Jerusalem", "category": "Specialized", "sub": "Research", "wm": "On-site", "posted": "2026-05-14", "contact": "Mobileye Careers", "link": "https://careers.mobileye.com/jobs?location=Jerusalem", "notes": "Sensing & detection algorithms."}, {"id": 9, "company": "Wix", "title": "Senior Backend Engineer", "location": "Tel Aviv", "category": "Engineering", "sub": "Backend", "wm": "Hybrid", "posted": "2026-05-08", "contact": "Wix Talent Acquisition", "link": "https://www.wix.com/jobs/locations/tel-aviv", "notes": "Platform infrastructure. Hundreds of daily deploys."}, {"id": 10, "company": "Wix", "title": "Product Designer", "location": "Tel Aviv", "category": "Product & Design", "sub": "Design", "wm": "Hybrid", "posted": "2026-05-06", "contact": "Wix Talent Acquisition", "link": "https://www.wix.com/jobs/locations/tel-aviv", "notes": "Full design cycle, pixel-perfect UI delivery."}, {"id": 11, "company": "monday.com", "title": "Senior Product Manager – AI Platform", "location": "Tel Aviv", "category": "Product & Design", "sub": "Product", "wm": "Hybrid", "posted": "2026-05-09", "contact": "monday.com Talent", "link": "https://monday.com/careers", "notes": "AI model fine-tuning & security research PM tracks."}, {"id": 12, "company": "monday.com", "title": "Sales Manager – EMEA Mid-Market", "location": "Tel Aviv", "category": "Business & GTM", "sub": "Sales", "wm": "Hybrid", "posted": "2026-05-09", "contact": "monday.com Sales Recruiting", "link": "https://monday.com/careers", "notes": "Lead global sales teams across time zones."}, {"id": 13, "company": "Check Point", "title": "Software Engineer – Quantum Firewall", "location": "Tel Aviv", "category": "Engineering", "sub": "Software", "wm": "Hybrid", "posted": "2026-05-05", "contact": "Check Point Recruiting", "link": "https://www.checkpoint.com/careers/", "notes": "Infinity Platform. 6,825 employees."}, {"id": 14, "company": "Check Point", "title": "Security Researcher – Threat Intelligence", "location": "Tel Aviv", "category": "Specialized", "sub": "Security", "wm": "Hybrid", "posted": "2026-05-05", "contact": "Check Point Recruiting", "link": "https://www.checkpoint.com/careers/", "notes": "AI-powered threat intelligence team."}, {"id": 15, "company": "SentinelOne", "title": "Senior Windows Software Engineer", "location": "Tel Aviv", "category": "Engineering", "sub": "Software", "wm": "Hybrid", "posted": "2026-04-28", "contact": "SentinelOne Talent", "link": "https://www.sentinelone.com/jobs/", "notes": "AI-powered cybersecurity, endpoint protection."}, {"id": 16, "company": "NVIDIA", "title": "Senior Software Engineer – TensorRT", "location": "Ra'anana", "category": "Engineering", "sub": "Software", "wm": "On-site", "posted": "2026-05-01", "contact": "NVIDIA Israel Talent", "link": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite", "notes": "Deep learning inference optimization."}, {"id": 17, "company": "JFrog", "title": "DevOps Engineer", "location": "Tel Aviv", "category": "Engineering", "sub": "DevOps", "wm": "Hybrid", "posted": "2026-04-28", "contact": "JFrog Recruiting", "link": "https://join.jfrog.com/positions/", "notes": "Platform engineering. 46+ open roles."}, {"id": 18, "company": "Fiverr", "title": "Product Manager – Marketplace Discovery", "location": "Tel Aviv", "category": "Product & Design", "sub": "Product", "wm": "Hybrid", "posted": "2026-05-03", "contact": "Fiverr Recruiting", "link": "https://www.fiverr.com/careers", "notes": "Search & discovery product track."}, {"id": 19, "company": "Melio", "title": "Backend Engineer – Fintech Platform", "location": "Tel Aviv", "category": "Engineering", "sub": "Backend", "wm": "Hybrid", "posted": "2026-04-29", "contact": "Melio Careers", "link": "https://www.meliopayments.com/careers", "notes": "B2B payments fintech."}, {"id": 20, "company": "IBM Research", "title": "Research Scientist – AI & Cloud", "location": "Haifa", "category": "Data & AI", "sub": "Other", "wm": "Hybrid", "posted": "2026-04-28", "contact": "IBM Israel HR", "link": "https://www.ibm.com/careers", "notes": "IBM Haifa R&D Lab. Cloud & AI safety research."}, {"id": 21, "company": "monday.com", "title": "HR Business Partner – R&D Division", "location": "Tel Aviv", "category": "Corporate & G&A", "sub": "HR", "wm": "Hybrid", "posted": "2026-05-09", "contact": "monday.com People Team", "link": "https://monday.com/careers", "notes": "Hiring, onboarding, performance management."}, {"id": 22, "company": "Wix", "title": "Marketing Manager – Digital Campaigns", "location": "Tel Aviv", "category": "Business & GTM", "sub": "Marketing", "wm": "Hybrid", "posted": "2026-05-06", "contact": "Wix Talent Acquisition", "link": "https://www.wix.com/jobs/locations/tel-aviv", "notes": "Global digital marketing campaigns."}, {"id": 23, "company": "CyberArk", "title": "Technical Recruiter – Engineering", "location": "Petah Tikva", "category": "Corporate & G&A", "sub": "Recruitment", "wm": "Hybrid", "posted": "2026-05-02", "contact": "CyberArk Talent Acquisition", "link": "https://www.cyberark.com/careers/", "notes": "Identity security leader."}, {"id": 24, "company": "JFrog", "title": "Total Rewards Partner", "location": "Tel Aviv", "category": "Corporate & G&A", "sub": "HR", "wm": "Hybrid", "posted": "2026-04-28", "contact": "JFrog People Team", "link": "https://join.jfrog.com/positions/", "notes": "Compensation & benefits role."}, {"id": 25, "company": "Fiverr", "title": "Senior Marketing Manager – B2B Growth", "location": "Tel Aviv", "category": "Business & GTM", "sub": "Marketing", "wm": "Hybrid", "posted": "2026-05-03", "contact": "Fiverr Recruiting", "link": "https://www.fiverr.com/careers", "notes": "B2B Fiverr Business growth track."}, {"id": 26, "company": "Wix", "title": "Finance Business Partner", "location": "Tel Aviv", "category": "Corporate & G&A", "sub": "Operations", "wm": "Hybrid", "posted": "2026-05-06", "contact": "Wix Finance Recruiting", "link": "https://www.wix.com/jobs/locations/tel-aviv", "notes": "Headcount planning & hiring strategy."}, {"id": 27, "company": "NVIDIA", "title": "Technical Lead – GPU Software Platform", "location": "Ra'anana", "category": "Engineering", "sub": "Technical Lead", "wm": "On-site", "posted": "2026-05-06", "contact": "NVIDIA Israel Talent", "link": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite", "notes": "GPU software libraries for AI training workloads."}];
+const STORAGE_KEY = 'ialumni_jobs_v2';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || SEED; }
+  catch { return SEED; }
+}
+
+const CATS = ['All','Data & AI','Engineering','Product & Design','Corporate & G&A','Business & GTM','Specialized'];
+let jobs = load();
+let activeCat = 'All';
+
+function fmtDate(d) {
+  if (!d) return '';
+  return new Date(d + 'T12:00:00').toLocaleDateString('en-IL', {day:'numeric',month:'short',year:'numeric'});
+}
+
+function wmTag(wm) {
+  const cls = wm === 'Remote' ? 'wm-remote' : wm === 'On-site' ? 'wm-onsite' : 'wm-hybrid';
+  return `<span class="tag ${cls}">${wm}</span>`;
+}
+
+function renderCatPills() {
+  const counts = {};
+  CATS.forEach(c => counts[c] = c === 'All' ? jobs.filter(j=>j.status!=='Closed').length : jobs.filter(j=>j.category===c&&j.status!=='Closed').length);
+  document.getElementById('catPills').innerHTML = CATS.map(c =>
+    `<button class="cat-pill${activeCat===c?' active':''}" onclick="setCat('${c}')">${c} <span style="opacity:.6">${counts[c]}</span></button>`
+  ).join('');
+}
+
+function setCat(c) { activeCat = c; render(); }
+
+function render() {
+  const q    = document.getElementById('search').value.toLowerCase();
+  const wm   = document.getElementById('wmFilter').value;
+
+  const filtered = jobs.filter(j => {
+    if (activeCat !== 'All' && j.category !== activeCat) return false;
+    if (wm && j.wm !== wm) return false;
+    if (q) {
+      const hay = [j.title, j.company, j.location, j.sub, j.notes].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const open   = filtered.filter(j => j.status !== 'Closed');
+  const closed = filtered.filter(j => j.status === 'Closed');
+  const sorted = [...open, ...closed];
+
+  document.getElementById('countPill').textContent = `${jobs.filter(j=>j.status!=='Closed').length} open roles`;
+  document.getElementById('resultTxt').textContent  = `${open.length} result${open.length !== 1 ? 's' : ''}`;
+  renderCatPills();
+
+  if (sorted.length === 0) {
+    document.getElementById('grid').innerHTML = `<div class="no-results" style="grid-column:1/-1">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      No roles match your search.</div>`;
+    return;
+  }
+
+  document.getElementById('grid').innerHTML = sorted.map(j => `
+    <div class="card${j.status==='Closed'?' closed':''}">
+      <div class="card-top">
+        <div>
+          <div class="company">${j.company}</div>
+        </div>
+        <div class="status-dot${j.status==='Closed'?' closed':''}"></div>
+      </div>
+      <div class="title">${j.title}</div>
+      <div class="meta">
+        <span class="tag cat">${j.category}</span>
+        <span class="tag">${j.sub}</span>
+        ${wmTag(j.wm)}
+      </div>
+      <div class="location-row">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        ${j.location}, Israel
+      </div>
+      ${j.contact ? `<div class="contact-row">Contact: ${j.contact}</div>` : ''}
+      ${j.notes ? `<div class="contact-row" style="font-style:italic">${j.notes}</div>` : ''}
+      <hr class="divider">
+      <div class="card-footer">
+        <span class="posted">Posted ${fmtDate(j.posted)}</span>
+        <a href="${j.link}" target="_blank" rel="noopener">
+          <button class="apply-btn">Apply
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </button>
+        </a>
+      </div>
+    </div>`).join('');
+}
+
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('wmFilter').addEventListener('change', render);
+
+window.addEventListener('storage', e => {
+  if (e.key === STORAGE_KEY) { jobs = JSON.parse(e.newValue || 'null') || SEED; render(); }
+});
+
+render();
+</script>
+</body>
+</html>

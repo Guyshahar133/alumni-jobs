@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel – Job Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:#f4f4f4;color:#1a1a1a;font-size:14px}
+.top{background:#0a0a2e;color:#fff;padding:0 28px}
+.top-inner{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:54px}
+.brand{font-size:16px;font-weight:600}
+.brand em{font-style:normal;color:#60a5fa}
+.top-right{display:flex;gap:10px;align-items:center}
+.btn{font-family:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:7px;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.btn-white{background:#fff;color:#0a0a2e}
+.btn-white:hover{background:#e8edf8}
+.btn-blue{background:#2563eb;color:#fff}
+.btn-blue:hover{background:#1d4ed8}
+.btn-green{background:#16a34a;color:#fff}
+.btn-green:hover{background:#15803d}
+.btn-red{background:none;color:#dc2626;border:1px solid #fca5a5}
+.btn-red:hover{background:#fee2e2}
+.btn-gray{background:none;color:#555;border:1px solid #ddd}
+.btn-gray:hover{background:#f0f0f0}
+.btn-sm{padding:5px 10px;font-size:12px}
+
+.main{max-width:980px;margin:0 auto;padding:24px 28px 60px}
+.toolbar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:1;min-width:180px;border:1px solid #ddd;border-radius:7px;padding:8px 12px;font-family:inherit;font-size:13px;outline:none}
+.toolbar input:focus{border-color:#2563eb}
+.toolbar select{border:1px solid #ddd;border-radius:7px;padding:8px 12px;font-family:inherit;font-size:13px;background:#fff;cursor:pointer;outline:none}
+.count{font-size:12px;color:#888;white-space:nowrap}
+
+/* table */
+.table-wrap{background:#fff;border:1px solid #e5e5e5;border-radius:10px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:#f9f9f9;padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:#888;letter-spacing:.6px;text-transform:uppercase;border-bottom:1px solid #eee;white-space:nowrap}
+tbody tr{border-bottom:1px solid #f2f2f2;transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#fafafa}
+tbody tr.closed-row{opacity:.45}
+td{padding:12px 14px;vertical-align:middle}
+.td-company{font-weight:600;white-space:nowrap}
+.td-title{max-width:220px}
+.td-title span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;border:1px solid #e5e5e5;color:#555;background:#fafafa;white-space:nowrap}
+.tag-open{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.tag-closed{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.tag-cat{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.actions{display:flex;gap:6px;white-space:nowrap}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid #e5e5e5;border-radius:9px;padding:14px 16px}
+.stat-n{font-size:24px;font-weight:600}
+.stat-l{font-size:11px;color:#888;margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+
+/* modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;padding:26px}
+.modal-title{font-size:17px;font-weight:600;margin-bottom:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:#888;letter-spacing:.7px;text-transform:uppercase;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-family:inherit;font-size:13px;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#2563eb}
+.field textarea{resize:vertical;min-height:60px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;padding-top:16px;border-top:1px solid #eee;margin-top:4px}
+
+/* toast */
+.toast{position:fixed;bottom:20px;right:20px;background:#1a1a1a;color:#fff;padding:11px 18px;border-radius:8px;font-size:13px;font-weight:500;transform:translateY(60px);opacity:0;transition:all .25s cubic-bezier(.34,1.56,.64,1);z-index:200}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* empty */
+.empty{text-align:center;padding:48px;color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-inner">
+    <div class="brand">Job Board <em>Admin</em></div>
+    <div class="top-right">
+      <button class="btn btn-white" onclick="exportCSV()">↓ Export CSV</button>
+      <button class="btn btn-green" onclick="openAdd()">+ Add job</button>
+    </div>
+  </div>
+</div>
+
+<main class="main">
+
+  <div class="stats" id="stats"></div>
+
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Search company, title, location…">
+    <select id="catFilter"><option value="">All categories</option></select>
+    <select id="statusFilter">
+      <option value="">All statuses</option>
+      <option value="Open">Open</option>
+      <option value="Closed">Closed</option>
+    </select>
+    <span class="count" id="countTxt"></span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Job title</th>
+          <th>Category</th>
+          <th>Location</th>
+          <th>Work model</th>
+          <th>Posted</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+</main>
+
+<!-- Add / Edit modal -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Add new job</div>
+    <div class="field-row">
+      <div class="field"><label>Company *</label><input id="fCompany" placeholder="e.g. Google"></div>
+      <div class="field"><label>Location *</label><input id="fLocation" placeholder="e.g. Tel Aviv"></div>
+    </div>
+    <div class="field"><label>Job title *</label><input id="fTitle" placeholder="e.g. Senior Software Engineer"></div>
+    <div class="field-row">
+      <div class="field"><label>Category</label>
+        <select id="fCat" onchange="syncSubs()">
+          <option>Data &amp; AI</option><option>Engineering</option><option>Product &amp; Design</option>
+          <option>Corporate &amp; G&amp;A</option><option>Business &amp; GTM</option><option>Specialized</option>
+        </select>
+      </div>
+      <div class="field"><label>Sub-category</label><select id="fSub"></select></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Work model</label>
+        <select id="fWm"><option>Hybrid</option><option>Remote</option><option>On-site</option><option>Remote/Hybrid</option></select>
+      </div>
+      <div class="field"><label>Status</label>
+        <select id="fStatus"><option>Open</option><option>Closed</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Posted date</label><input type="date" id="fPosted"></div>
+    <div class="field"><label>Contact person</label><input id="fContact" placeholder="e.g. Jane Smith – Tech Recruiter"></div>
+    <div class="field"><label>Application link</label><input id="fLink" placeholder="https://careers.company.com/…"></div>
+    <div class="field"><label>Notes</label><textarea id="fNotes" placeholder="Any extra context for employees…"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-gray" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="saveJob()">Save job</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED   = [{"id": 1, "company": "Google", "title": "Software Engineer, Machine Learning", "location": "Tel Aviv", "category": "Engineering", "sub": "Software", "wm": "Hybrid", "posted": "2026-05-17", "contact": "Google Israel Recruiting", "link": "https://careers.google.com/jobs/results/?location=Tel+Aviv%2C+Israel&q=machine+learning", "notes": "Waze, Search & YouTube teams. 110+ open Israel roles."}, {"id": 2, "company": "Google", "title": "Data Scientist – Ads & Monetization", "location": "Haifa", "category": "Data & AI", "sub": "Analyst", "wm": "Hybrid", "posted": "2026-05-10", "contact": "Google Israel Recruiting", "link": "https://careers.google.com/jobs/results/?location=Haifa%2C+Israel", "notes": "ML pipelines for Ads products."}, {"id": 3, "company": "Microsoft", "title": "Principal Security Engineer", "location": "Herzliya", "category": "Specialized", "sub": "Security", "wm": "Hybrid", "posted": "2026-05-17", "contact": "Microsoft Israel Talent", "link": "https://careers.microsoft.com/v2/global/en/locations/israel.html", "notes": "Largest Microsoft security center globally."}, {"id": 4, "company": "Microsoft", "title": "Full Stack Software Engineer", "location": "Tel Aviv", "category": "Engineering", "sub": "Full Stack", "wm": "Hybrid", "posted": "2026-05-19", "contact": "Microsoft Israel Talent", "link": "https://careers.microsoft.com/v2/global/en/locations/israel.html", "notes": "Multiple Security team openings."}, {"id": 5, "company": "Apple", "title": "Embedded Firmware Engineer", "location": "Herzliya", "category": "Engineering", "sub": "Software", "wm": "On-site", "posted": "2026-05-12", "contact": "Apple Israel Talent Sourcing", "link": "https://jobs.apple.com/en-us/search?location=herzliya-HEZ", "notes": "SoC & M-chip teams. 2,000+ engineers in Israel."}, {"id": 6, "company": "Apple", "title": "Design Verification Engineer", "location": "Jerusalem", "category": "Engineering", "sub": "Hardware", "wm": "On-site", "posted": "2026-05-12", "contact": "Apple Israel Talent Sourcing", "link": "https://jobs.apple.com/en-us/search?location=jerusalem-JER", "notes": "Mac M-series processor R&D."}, {"id": 7, "company": "Mobileye", "title": "Deep Learning Algorithm Engineer", "location": "Jerusalem", "category": "Data & AI", "sub": "AI", "wm": "On-site", "posted": "2026-05-14", "contact": "Mobileye Careers", "link": "https://careers.mobileye.com/jobs?location=Jerusalem", "notes": "Autonomous driving perception. 128+ open roles."}, {"id": 8, "company": "Mobileye", "title": "Computer Vision Research Engineer", "location": "Jerusalem", "category": "Specialized", "sub": "Research", "wm": "On-site", "posted": "2026-05-14", "contact": "Mobileye Careers", "link": "https://careers.mobileye.com/jobs?location=Jerusalem", "notes": "Sensing & detection algorithms."}, {"id": 9, "company": "Wix", "title": "Senior Backend Engineer", "location": "Tel Aviv", "category": "Engineering", "sub": "Backend", "wm": "Hybrid", "posted": "2026-05-08", "contact": "Wix Talent Acquisition", "link": "https://www.wix.com/jobs/locations/tel-aviv", "notes": "Platform infrastructure. Hundreds of daily deploys."}, {"id": 10, "company": "Wix", "title": "Product Designer", "location": "Tel Aviv", "category": "Product & Design", "sub": "Design", "wm": "Hybrid", "posted": "2026-05-06", "contact": "Wix Talent Acquisition", "link": "https://www.wix.com/jobs/locations/tel-aviv", "notes": "Full design cycle, pixel-perfect UI delivery."}, {"id": 11, "company": "monday.com", "title": "Senior Product Manager – AI Platform", "location": "Tel Aviv", "category": "Product & Design", "sub": "Product", "wm": "Hybrid", "posted": "2026-05-09", "contact": "monday.com Talent", "link": "https://monday.com/careers", "notes": "AI model fine-tuning & security research PM tracks."}, {"id": 12, "company": "monday.com", "title": "Sales Manager – EMEA Mid-Market", "location": "Tel Aviv", "category": "Business & GTM", "sub": "Sales", "wm": "Hybrid", "posted": "2026-05-09", "contact": "monday.com Sales Recruiting", "link": "https://monday.com/careers", "notes": "Lead global sales teams across time zones."}, {"id": 13, "company": "Check Point", "title": "Software Engineer – Quantum Firewall", "location": "Tel Aviv", "category": "Engineering", "sub": "Software", "wm": "Hybrid", "posted": "2026-05-05", "contact": "Check Point Recruiting", "link": "https://www.checkpoint.com/careers/", "notes": "Infinity Platform. 6,825 employees."}, {"id": 14, "company": "Check Point", "title": "Security Researcher – Threat Intelligence", "location": "Tel Aviv", "category": "Specialized", "sub": "Security", "wm": "Hybrid", "posted": "2026-05-05", "contact": "Check Point Recruiting", "link": "https://www.checkpoint.com/careers/", "notes": "AI-powered threat intelligence team."}, {"id": 15, "company": "SentinelOne", "title": "Senior Windows Software Engineer", "location": "Tel Aviv", "category": "Engineering", "sub": "Software", "wm": "Hybrid", "posted": "2026-04-28", "contact": "SentinelOne Talent", "link": "https://www.sentinelone.com/jobs/", "notes": "AI-powered cybersecurity, endpoint protection."}, {"id": 16, "company": "NVIDIA", "title": "Senior Software Engineer – TensorRT", "location": "Ra'anana", "category": "Engineering", "sub": "Software", "wm": "On-site", "posted": "2026-05-01", "contact": "NVIDIA Israel Talent", "link": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite", "notes": "Deep learning inference optimization."}, {"id": 17, "company": "JFrog", "title": "DevOps Engineer", "location": "Tel Aviv", "category": "Engineering", "sub": "DevOps", "wm": "Hybrid", "posted": "2026-04-28", "contact": "JFrog Recruiting", "link": "https://join.jfrog.com/positions/", "notes": "Platform engineering. 46+ open roles."}, {"id": 18, "company": "Fiverr", "title": "Product Manager – Marketplace Discovery", "location": "Tel Aviv", "category": "Product & Design", "sub": "Product", "wm": "Hybrid", "posted": "2026-05-03", "contact": "Fiverr Recruiting", "link": "https://www.fiverr.com/careers", "notes": "Search & discovery product track."}, {"id": 19, "company": "Melio", "title": "Backend Engineer – Fintech Platform", "location": "Tel Aviv", "category": "Engineering", "sub": "Backend", "wm": "Hybrid", "posted": "2026-04-29", "contact": "Melio Careers", "link": "https://www.meliopayments.com/careers", "notes": "B2B payments fintech."}, {"id": 20, "company": "IBM Research", "title": "Research Scientist – AI & Cloud", "location": "Haifa", "category": "Data & AI", "sub": "Other", "wm": "Hybrid", "posted": "2026-04-28", "contact": "IBM Israel HR", "link": "https://www.ibm.com/careers", "notes": "IBM Haifa R&D Lab. Cloud & AI safety research."}, {"id": 21, "company": "monday.com", "title": "HR Business Partner – R&D Division", "location": "Tel Aviv", "category": "Corporate & G&A", "sub": "HR", "wm": "Hybrid", "posted": "2026-05-09", "contact": "monday.com People Team", "link": "https://monday.com/careers", "notes": "Hiring, onboarding, performance management."}, {"id": 22, "company": "Wix", "title": "Marketing Manager – Digital Campaigns", "location": "Tel Aviv", "category": "Business & GTM", "sub": "Marketing", "wm": "Hybrid", "posted": "2026-05-06", "contact": "Wix Talent Acquisition", "link": "https://www.wix.com/jobs/locations/tel-aviv", "notes": "Global digital marketing campaigns."}, {"id": 23, "company": "CyberArk", "title": "Technical Recruiter – Engineering", "location": "Petah Tikva", "category": "Corporate & G&A", "sub": "Recruitment", "wm": "Hybrid", "posted": "2026-05-02", "contact": "CyberArk Talent Acquisition", "link": "https://www.cyberark.com/careers/", "notes": "Identity security leader."}, {"id": 24, "company": "JFrog", "title": "Total Rewards Partner", "location": "Tel Aviv", "category": "Corporate & G&A", "sub": "HR", "wm": "Hybrid", "posted": "2026-04-28", "contact": "JFrog People Team", "link": "https://join.jfrog.com/positions/", "notes": "Compensation & benefits role."}, {"id": 25, "company": "Fiverr", "title": "Senior Marketing Manager – B2B Growth", "location": "Tel Aviv", "category": "Business & GTM", "sub": "Marketing", "wm": "Hybrid", "posted": "2026-05-03", "contact": "Fiverr Recruiting", "link": "https://www.fiverr.com/careers", "notes": "B2B Fiverr Business growth track."}, {"id": 26, "company": "Wix", "title": "Finance Business Partner", "location": "Tel Aviv", "category": "Corporate & G&A", "sub": "Operations", "wm": "Hybrid", "posted": "2026-05-06", "contact": "Wix Finance Recruiting", "link": "https://www.wix.com/jobs/locations/tel-aviv", "notes": "Headcount planning & hiring strategy."}, {"id": 27, "company": "NVIDIA", "title": "Technical Lead – GPU Software Platform", "location": "Ra'anana", "category": "Engineering", "sub": "Technical Lead", "wm": "On-site", "posted": "2026-05-06", "contact": "NVIDIA Israel Talent", "link": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite", "notes": "GPU software libraries for AI training workloads."}];
+const STORE  = 'ialumni_jobs_v2';
+const CATS_MAP = {
+  'Data & AI':       ['Analyst','AI','Other'],
+  'Engineering':     ['Software','Backend','Frontend','Full Stack','Hardware','Technical Lead','QA / Verification','DevOps'],
+  'Product & Design':['Product','Design'],
+  'Corporate & G&A': ['HR','IT','Management','Operations','Recruitment'],
+  'Business & GTM':  ['Sales','Marketing'],
+  'Specialized':     ['Security','Research'],
+};
+
+let jobs, editing;
+
+function load() {
+  try { jobs = JSON.parse(localStorage.getItem(STORE)) || SEED.map(j=>{...j}); }
+  catch { jobs = SEED.map(j=>{...j}); }
+  editing = null;
+}
+function save() {
+  localStorage.setItem(STORE, JSON.stringify(jobs));
+  window.dispatchEvent(new StorageEvent('storage',{key:STORE,newValue:JSON.stringify(jobs)}));
+}
+function nextId() { return Math.max(0,...jobs.map(j=>j.id))+1; }
+function today() { return new Date().toISOString().slice(0,10); }
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d+'T12:00:00').toLocaleDateString('en-IL',{day:'numeric',month:'short',year:'numeric'});
+}
+function toast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function syncSubs() {
+  const cat = document.getElementById('fCat').value;
+  const s   = document.getElementById('fSub');
+  s.innerHTML = (CATS_MAP[cat]||[]).map(x=>`<option>${x}</option>`).join('');
+}
+
+function renderStats() {
+  const open=jobs.filter(j=>j.status!=='Closed').length;
+  const closed=jobs.filter(j=>j.status==='Closed').length;
+  const cats = [...new Set(jobs.map(j=>j.category))].length;
+  const cos  = [...new Set(jobs.map(j=>j.company))].length;
+  document.getElementById('stats').innerHTML = [
+    [open,'Open roles','#16a34a'],[closed,'Closed','#dc2626'],
+    [cats,'Categories','#2563eb'],[cos,'Companies','#7c3aed']
+  ].map(([n,l,c])=>`<div class="stat"><div class="stat-n" style="color:${c}">${n}</div><div class="stat-l">${l}</div></div>`).join('');
+}
+
+function populateCatFilter() {
+  const sel = document.getElementById('catFilter');
+  const cats = [...new Set(jobs.map(j=>j.category))].sort();
+  sel.innerHTML = '<option value="">All categories</option>' + cats.map(c=>`<option>${c}</option>`).join('');
+}
+
+function render() {
+  renderStats(); populateCatFilter();
+  const q   = document.getElementById('search').value.toLowerCase();
+  const cat = document.getElementById('catFilter').value;
+  const st  = document.getElementById('statusFilter').value;
+  const rows = jobs.filter(j=>{
+    if (cat && j.category!==cat) return false;
+    if (st  && j.status!==st)   return false;
+    if (q && ![j.company,j.title,j.location,j.sub,j.contact].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('countTxt').textContent = `${rows.length} of ${jobs.length} jobs`;
+
+  const tbody = document.getElementById('tbody');
+  if (!rows.length) { tbody.innerHTML=`<tr><td colspan="8"><div class="empty">No jobs match your filters.</div></td></tr>`; return; }
+
+  tbody.innerHTML = rows.map(j=>`
+    <tr class="${j.status==='Closed'?'closed-row':''}">
+      <td class="td-company">${j.company}</td>
+      <td class="td-title"><span title="${j.title}">${j.title}</span></td>
+      <td><span class="tag tag-cat">${j.category}</span></td>
+      <td>${j.location}</td>
+      <td><span class="tag">${j.wm}</span></td>
+      <td style="white-space:nowrap;color:#888">${fmtDate(j.posted)}</td>
+      <td><span class="tag tag-${j.status==='Closed'?'closed':'open'}">${j.status||'Open'}</span></td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-gray btn-sm" onclick="openEdit(${j.id})">Edit</button>
+          <button class="btn btn-sm ${j.status==='Closed'?'btn-green':'btn-red'}" onclick="toggleStatus(${j.id})">${j.status==='Closed'?'Reopen':'Close'}</button>
+          <button class="btn btn-gray btn-sm" onclick="delJob(${j.id})" style="color:#dc2626;border-color:#fca5a5">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function toggleStatus(id) {
+  const j = jobs.find(x=>x.id===id); if(!j) return;
+  j.status = j.status==='Closed' ? 'Open' : 'Closed';
+  save(); render(); toast(j.status==='Open'?'Marked as open.':'Marked as closed.');
+}
+
+function delJob(id) {
+  if (!confirm('Delete this job from the board?')) return;
+  jobs = jobs.filter(j=>j.id!==id);
+  save(); render(); toast('Job deleted.');
+}
+
+function openAdd() {
+  editing = null;
+  document.getElementById('modalTitle').textContent = 'Add new job';
+  document.getElementById('fCompany').value  = '';
+  document.getElementById('fLocation').value = 'Tel Aviv';
+  document.getElementById('fTitle').value    = '';
+  document.getElementById('fCat').value      = 'Engineering'; syncSubs();
+  document.getElementById('fWm').value       = 'Hybrid';
+  document.getElementById('fStatus').value   = 'Open';
+  document.getElementById('fPosted').value   = today();
+  document.getElementById('fContact').value  = '';
+  document.getElementById('fLink').value     = '';
+  document.getElementById('fNotes').value    = '';
+  document.getElementById('overlay').classList.add('open');
+}
+
+function openEdit(id) {
+  editing = id;
+  const j = jobs.find(x=>x.id===id); if(!j) return;
+  document.getElementById('modalTitle').textContent = 'Edit job';
+  document.getElementById('fCompany').value  = j.company;
+  document.getElementById('fLocation').value = j.location||'Tel Aviv';
+  document.getElementById('fTitle').value    = j.title;
+  document.getElementById('fCat').value      = j.category; syncSubs();
+  document.getElementById('fSub').value      = j.sub;
+  document.getElementById('fWm').value       = j.wm;
+  document.getElementById('fStatus').value   = j.status||'Open';
+  document.getElementById('fPosted').value   = j.posted||today();
+  document.getElementById('fContact').value  = j.contact||'';
+  document.getElementById('fLink').value     = j.link||'';
+  document.getElementById('fNotes').value    = j.notes||'';
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+
+function saveJob() {
+  const company  = document.getElementById('fCompany').value.trim();
+  const title    = document.getElementById('fTitle').value.trim();
+  const location = document.getElementById('fLocation').value.trim();
+  if (!company || !title) { alert('Company and title are required.'); return; }
+  const job = {
+    company, title, location,
+    category: document.getElementById('fCat').value,
+    sub:      document.getElementById('fSub').value,
+    wm:       document.getElementById('fWm').value,
+    status:   document.getElementById('fStatus').value,
+    posted:   document.getElementById('fPosted').value || today(),
+    contact:  document.getElementById('fContact').value.trim(),
+    link:     document.getElementById('fLink').value.trim(),
+    notes:    document.getElementById('fNotes').value.trim(),
+  };
+  if (editing != null) {
+    jobs = jobs.map(j => j.id===editing ? {...job, id:editing} : j);
+    toast('Job updated.');
+  } else {
+    jobs = [...jobs, {...job, id:nextId()}];
+    toast('Job added!');
+  }
+  save(); closeModal(); render();
+}
+
+function exportCSV() {
+  const cols = ['company','title','category','sub','location','wm','status','posted','contact','link','notes'];
+  const csv  = [cols.join(','), ...jobs.map(j=>cols.map(c=>`"${(j[c]||'').replace(/"/g,'""')}"`).join(','))].join('\n');
+  const a = document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='job_board_export.csv'; a.click(); toast('Exported!');
+}
+
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('catFilter').addEventListener('change', render);
+document.getElementById('statusFilter').addEventListener('change', render);
+
+load(); render();
+</script>
+</body>
+</html>
